@@ -34,11 +34,11 @@ To-Darija-Translator/
 
 | Class Diagram | Deployment Diagram |
 | :---: | :---: |
-| ![Class Diagram](docs/class-diagram.png) | ![Deployment Diagram](docs/deployment-diagram.png) |
+| ![Class Diagram](docs/classDiagram.drawio.png) | ![Deployment Diagram](docs/deployment-diagram.drawio.png) |
 
 | Sequence Diagram | Use Case Diagram |
 | :---: | :---: |
-| ![Sequence Diagram](docs/sequence-diagram.png) | ![Use Case Diagram](docs/usecase-diagram.png) |
+| ![Sequence Diagram](docs/sequence-diagram.drawio.png) | ![Use Case Diagram](docs/Use-case-diagram.drawio.png) |
 
 ---
 
