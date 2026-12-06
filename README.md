@@ -38,7 +38,7 @@ To-Darija-Translator/
 
 | Sequence Diagram | Use Case Diagram |
 | :---: | :---: |
-| ![Sequence Diagram](docs/sequence-diagram.drawio.png) | ![Use Case Diagram](docs/Use-case-diagram.drawio.png) |
+| ![Sequence Diagram](docs/sequence-diagram.drawio.png) | ![Use Case Diagram](docs/Use-case.drawio.png) |
 
 ---
 
