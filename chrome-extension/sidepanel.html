@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Darija Translator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: #111;
+      background: #fff;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    .logout-btn {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #f3f4f6;
+      color: #333;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 8px 10px;
+      box-sizing: border-box;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.primary {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.primary:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    button.voice-btn {
+      background: #f3f4f6;
+      color: #111;
+      border: 1px solid #d1d5db;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.voice-btn.recording {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+    button.secondary {
+      margin-top: 8px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+    .status-note {
+      font-size: 11px;
+      color: #4b5563;
+      margin-top: 6px;
+    }
+    .result-box {
+      margin-top: 16px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .darija {
+      font-size: 18px;
+      direction: rtl;
+      text-align: right;
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>To-Darija Translator</h2>
+    <button id="logoutBtn" class="logout-btn hidden" type="button">Logout</button>
+  </div>
+
+  <p id="errorBox" class="error hidden"></p>
+
+  <div id="loginSection">
+    <label for="usernameInput">Username:</label>
+    <input id="usernameInput" type="text" placeholder="Enter username">
+
+    <label for="passwordInput">Password:</label>
+    <input id="passwordInput" type="password" placeholder="Enter password">
+
+    <div class="btn-row">
+      <button id="loginBtn" class="primary" type="button">Login</button>
+    </div>
+  </div>
+
+  <div id="translatorSection" class="hidden">
+    <label for="textInput">Text:</label>
+    <textarea id="textInput" rows="4" placeholder="Select text on a webpage, type here, or use Voice-to-Voice..."></textarea>
+    <div id="statusNote" class="status-note hidden"></div>
+
+    <div class="btn-row">
+      <button id="voiceBtn" class="voice-btn" type="button">Voice-to-Voice</button>
+      <button id="translateBtn" class="primary" type="button">Translate</button>
+    </div>
+
+    <div id="resultBox" class="result-box hidden">
+      <strong>Darija Translation:</strong>
+      <p id="darijaOutput" class="darija"></p>
+      <button id="readAloudBtn" class="secondary" type="button">Read Aloud</button>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

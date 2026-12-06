@@ -1,0 +1,30 @@
+# Maven & Java Build
+target/
+*.war
+*.jar
+*.class
+
+# IDE & OS Files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+*.env
+
+# Node / React Native / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "To-Darija Translator",
+  "version": "1.0",
+  "description": "Translate selected webpage text into Moroccan Darija in the Chrome Side Panel.",
+  "permissions": [
+    "sidePanel",
+    "contextMenus",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8080/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open To-Darija Translator"
+  }
+}
