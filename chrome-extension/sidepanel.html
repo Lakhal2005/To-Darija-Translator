@@ -1,157 +1,307 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>To-Darija Translator</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg-page: linear-gradient(160deg, #FAF7F2 0%, #F1F6F1 100%);
+      --card-bg: #FFFFFF;
+      --border-soft: #DCE7DC;
+      --matcha-primary: #3B8258;
+      --matcha-dark: #2C6644;
+      --matcha-soft: #EAF4EE;
+      --honey-bg: #FEF6E4;
+      --honey-text: #A16207;
+      --honey-border: #FDE68A;
+      --terracotta-bg: #FFF4ED;
+      --terracotta-text: #C2410C;
+      --terracotta-border: #FED7AA;
+      --text-main: #2C2A25;
+      --text-muted: #6E6B62;
+      --shadow: 0 8px 22px rgba(44, 102, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
     body {
-      font-family: Arial, sans-serif;
       margin: 0;
       padding: 16px;
-      color: #111;
-      background: #fff;
-    }
-    .header {
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-row {
+      display: flex;
       align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e5e7eb;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 8px;
     }
-    h2 {
-      font-size: 16px;
-      margin: 0;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .logout-btn {
-      width: auto;
+
+    .badge {
+      background: var(--matcha-soft);
+      color: var(--matcha-dark);
+      font-size: 11px;
+      font-weight: 800;
       padding: 4px 10px;
-      font-size: 12px;
-      background: #f3f4f6;
-      color: #333;
-      border: 1px solid #d1d5db;
-      border-radius: 4px;
-      cursor: pointer;
+      border-radius: 99px;
+      border: 1px solid #C5DFCE;
     }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--matcha-dark);
+    }
+
+    p.subtitle {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
     label {
       display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin-top: 10px;
-      margin-bottom: 4px;
-      color: #374151;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4A473E;
+      margin-bottom: 5px;
     }
-    input, textarea, button {
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
       width: 100%;
-      padding: 8px 10px;
-      box-sizing: border-box;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 13px;
+      background: #FCFBF8;
+      border: 1.5px solid #D8E2D8;
+      border-radius: 15px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: all 0.2s ease;
+      resize: vertical;
     }
+
+    textarea {
+      min-height: 105px;
+      line-height: 1.5;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #A3A096;
+      font-weight: 500;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--matcha-primary);
+      box-shadow: 0 0 0 3.5px rgba(59, 130, 88, 0.14);
+    }
+
     .btn-row {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
     }
-    button.primary {
-      background: #1a73e8;
-      color: #fff;
+
+    button {
       border: none;
-      font-weight: bold;
+      border-radius: 15px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    button.primary:disabled {
-      background: #93c5fd;
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.6;
       cursor: not-allowed;
     }
-    button.voice-btn {
-      background: #f3f4f6;
-      color: #111;
-      border: 1px solid #d1d5db;
-      font-weight: bold;
-      cursor: pointer;
+
+    .btn-primary {
+      width: 100%;
+      background: var(--matcha-primary);
+      color: #FFFFFF;
+      box-shadow: 0 5px 14px rgba(59, 130, 88, 0.24);
     }
-    button.voice-btn.recording {
-      background: #dc2626;
-      color: #fff;
-      border-color: #dc2626;
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--matcha-dark);
     }
-    button.secondary {
-      margin-top: 8px;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
+
+    .btn-honey {
+      background: var(--honey-bg);
+      color: var(--honey-text);
+      border: 1.5px solid var(--honey-border);
+      flex: 1;
     }
-    .error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 8px;
-      border-radius: 6px;
+
+    .btn-honey:hover:not(:disabled) {
+      background: #FDECC8;
+    }
+
+    .btn-logout {
+      background: var(--terracotta-bg);
+      color: var(--terracotta-text);
+      border: 1.5px solid var(--terracotta-border);
+      padding: 6px 12px;
       font-size: 12px;
-      margin: 8px 0;
+      border-radius: 12px;
     }
-    .status-note {
-      font-size: 11px;
-      color: #4b5563;
-      margin-top: 6px;
+
+    .btn-logout:hover {
+      background: #FFE8D9;
     }
-    .result-box {
-      margin-top: 16px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-    }
-    .darija {
-      font-size: 18px;
+
+    .output-box {
+      background: #F5F9F6;
+      border: 1.5px dashed #A7CBB5;
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 72px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.7;
       direction: rtl;
       text-align: right;
-      margin: 8px 0;
-      line-height: 1.5;
     }
-    .hidden {
-      display: none;
+
+    .output-placeholder {
+      direction: ltr;
+      text-align: left;
+      color: #9A978D;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .alert-error {
+      background: var(--terracotta-bg);
+      color: var(--terracotta-text);
+      border: 1.5px solid var(--terracotta-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .hint-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--matcha-dark);
+      background: var(--matcha-soft);
+      padding: 6px 10px;
+      border-radius: 12px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h2>To-Darija Translator</h2>
-    <button id="logoutBtn" class="logout-btn hidden" type="button">Logout</button>
-  </div>
 
-  <p id="errorBox" class="error hidden"></p>
-
-  <div id="loginSection">
-    <label for="usernameInput">Username:</label>
-    <input id="usernameInput" type="text" placeholder="Enter username">
-
-    <label for="passwordInput">Password:</label>
-    <input id="passwordInput" type="password" placeholder="Enter password">
-
-    <div class="btn-row">
-      <button id="loginBtn" class="primary" type="button">Login</button>
+  <!-- 1. LOGIN VIEW -->
+  <div id="loginView" class="card">
+    <div class="header-row">
+      <h1>Darija Translator</h1>
+      <span class="badge">Basic Auth</span>
     </div>
-  </div>
+    <p class="subtitle">Enter your credentials to start translating.</p>
 
-  <div id="translatorSection" class="hidden">
-    <label for="textInput">Text:</label>
-    <textarea id="textInput" rows="4" placeholder="Select text on a webpage, type here, or use Voice-to-Voice..."></textarea>
-    <div id="statusNote" class="status-note hidden"></div>
-
-    <div class="btn-row">
-      <button id="voiceBtn" class="voice-btn" type="button">Voice-to-Voice</button>
-      <button id="translateBtn" class="primary" type="button">Translate</button>
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username" autocomplete="off" />
     </div>
 
-    <div id="resultBox" class="result-box hidden">
-      <strong>Darija Translation:</strong>
-      <p id="darijaOutput" class="darija"></p>
-      <button id="readAloudBtn" class="secondary" type="button">Read Aloud</button>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" />
+    </div>
+
+    <div id="loginError" class="alert-error hidden"></div>
+
+    <button id="loginBtn" class="btn-primary">Sign In</button>
+  </div>
+
+  <!-- 2. TRANSLATOR VIEW -->
+  <div id="translatorView" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+    <div class="card">
+      <div class="header-row">
+        <div class="brand">
+          <h1>Darija Translator</h1>
+          <span class="badge" id="userBadge">admin</span>
+        </div>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+      </div>
+
+      <div class="hint-pill">✨ Select any text on a webpage to auto-fill below</div>
+
+      <div>
+        <label for="sourceText">Source Text</label>
+        <textarea id="sourceText" placeholder="Type text here or highlight text on any webpage..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="voiceBtn" class="btn-honey" title="Voice Input">🎙️ Speak</button>
+        <button id="translateBtn" class="btn-primary" style="flex: 2;">Translate to Darija</button>
+      </div>
+
+      <div id="appError" class="alert-error hidden"></div>
+    </div>
+
+    <div class="card">
+      <label>Moroccan Arabic (Darija) Translation</label>
+      <div id="darijaOutput" class="output-box">
+        <span class="output-placeholder">Translation output will appear here...</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="speakBtn" class="btn-honey">🔊 Read Aloud</button>
+        <button id="copyBtn" class="btn-honey">📋 Copy</button>
+      </div>
     </div>
   </div>
 

@@ -1,296 +1,238 @@
 const API_URL = "http://localhost:8080/darija-backend/api/translate";
 
-const loginSection = document.getElementById("loginSection");
-const translatorSection = document.getElementById("translatorSection");
-const logoutBtn = document.getElementById("logoutBtn");
-const errorBox = document.getElementById("errorBox");
-
-const usernameInput = document.getElementById("usernameInput");
-const passwordInput = document.getElementById("passwordInput");
+const loginView = document.getElementById("loginView");
+const translatorView = document.getElementById("translatorView");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
 const loginBtn = document.getElementById("loginBtn");
+const loginError = document.getElementById("loginError");
+const logoutBtn = document.getElementById("logoutBtn");
+const userBadge = document.getElementById("userBadge");
 
-const textInput = document.getElementById("textInput");
-const statusNote = document.getElementById("statusNote");
-const voiceBtn = document.getElementById("voiceBtn");
+const sourceText = document.getElementById("sourceText");
 const translateBtn = document.getElementById("translateBtn");
-const resultBox = document.getElementById("resultBox");
+const voiceBtn = document.getElementById("voiceBtn");
+const speakBtn = document.getElementById("speakBtn");
+const copyBtn = document.getElementById("copyBtn");
 const darijaOutput = document.getElementById("darijaOutput");
-const readAloudBtn = document.getElementById("readAloudBtn");
+const appError = document.getElementById("appError");
 
-let currentAuth = null;
-let recognition = null;
-let isRecording = false;
+let authHeader = null;
+let lastAutoFilledText = "";
 
-function encodeBasicAuth(username, password) {
-  const bytes = new TextEncoder().encode(`${username}:${password}`);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+function showLoginView() {
+  authHeader = null;
+  translatorView.classList.add("hidden");
+  loginView.classList.remove("hidden");
+  loginError.classList.add("hidden");
+  passwordInput.value = "";
+}
+
+function showTranslatorView(username) {
+  loginView.classList.add("hidden");
+  translatorView.classList.remove("hidden");
+  appError.classList.add("hidden");
+  userBadge.textContent = username || "admin";
+}
+
+// Initialize authentication state on open
+chrome.storage.local.get(["authHeader", "username", "selectedText"], (data) => {
+  if (data.authHeader) {
+    authHeader = data.authHeader;
+    showTranslatorView(data.username);
+    if (data.selectedText) {
+      sourceText.value = data.selectedText;
+      chrome.storage.local.remove("selectedText");
+    }
+  } else {
+    showLoginView();
   }
-  return `Basic ${btoa(binary)}`;
-}
+});
 
-function showError(message) {
-  errorBox.textContent = message;
-  errorBox.classList.remove("hidden");
-}
-
-function clearError() {
-  errorBox.textContent = "";
-  errorBox.classList.add("hidden");
-}
-
-function setStatus(message) {
-  if (!message) {
-    statusNote.textContent = "";
-    statusNote.classList.add("hidden");
-    return;
+// Listen to right-click context menu selection from background.js
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.selectedText && changes.selectedText.newValue && authHeader) {
+    sourceText.value = changes.selectedText.newValue;
+    chrome.storage.local.remove("selectedText");
+    translateText(sourceText.value);
   }
-  statusNote.textContent = message;
-  statusNote.classList.remove("hidden");
-}
+});
 
-function setAuthenticatedUI(username, password) {
-  currentAuth = { username, password };
-  loginSection.classList.add("hidden");
-  translatorSection.classList.remove("hidden");
-  logoutBtn.classList.remove("hidden");
-  logoutBtn.textContent = `Logout (${username})`;
-  clearError();
-}
+// Verify credentials against Jakarta EE backend
+loginBtn.addEventListener("click", async () => {
+  const user = usernameInput.value.trim();
+  const pass = passwordInput.value;
 
-function setUnauthenticatedUI() {
-  currentAuth = null;
-  translatorSection.classList.add("hidden");
-  logoutBtn.classList.add("hidden");
-  resultBox.classList.add("hidden");
-  loginSection.classList.remove("hidden");
-}
-
-async function handleLogin() {
-  const username = usernameInput.value.trim();
-  const password = passwordInput.value.trim();
-
-  if (!username || !password) {
-    showError("Please enter both username and password.");
+  if (!user || !pass) {
+    loginError.textContent = "Please enter both username and password.";
+    loginError.classList.remove("hidden");
     return;
   }
 
   loginBtn.disabled = true;
-  clearError();
+  loginBtn.textContent = "Authenticating...";
+  loginError.classList.add("hidden");
+
+  const candidateHeader = "Basic " + btoa(`${user}:${pass}`);
 
   try {
-    const response = await fetch(API_URL, {
+    const res = await fetch(API_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json; charset=UTF-8",
-        "Authorization": encodeBasicAuth(username, password)
+        "Authorization": candidateHeader,
+        "Content-Type": "application/json"
       },
-      body: JSON.stringify({ text: "" })
+      body: JSON.stringify({ text: "Hello" })
     });
 
-    if (response.status === 401) {
-      showError("401 Unauthorized: Invalid username or password.");
+    if (res.status === 401) {
+      loginError.textContent = "401 Unauthorized: Invalid username or password.";
+      loginError.classList.remove("hidden");
       return;
     }
 
-    if (response.status === 400 || response.ok) {
-      await chrome.storage.local.set({ authUser: username, authPass: password });
-      setAuthenticatedUI(username, password);
-      if (textInput.value.trim()) {
-        translateText(false);
-      }
-    } else {
-      showError(`Server error (HTTP ${response.status}).`);
+    if (!res.ok) {
+      throw new Error(`Server error (${res.status})`);
     }
+
+    authHeader = candidateHeader;
+    await chrome.storage.local.set({ authHeader, username: user });
+    showTranslatorView(user);
   } catch (err) {
-    showError("Connection error: Make sure WildFly is running on localhost:8080.");
+    loginError.textContent = "Connection error: " + err.message;
+    loginError.classList.remove("hidden");
   } finally {
     loginBtn.disabled = false;
-  }
-}
-
-async function handleLogout() {
-  await chrome.storage.local.remove(["authUser", "authPass"]);
-  usernameInput.value = "";
-  passwordInput.value = "";
-  darijaOutput.textContent = "";
-  clearError();
-  setStatus("");
-  setUnauthenticatedUI();
-}
-
-function handleVoiceToVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    showError("Speech recognition is not supported in this browser.");
-    return;
-  }
-
-  if (isRecording && recognition) {
-    recognition.stop();
-    return;
-  }
-
-  clearError();
-  textInput.value = "";
-  let capturedSpeech = false;
-
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = true;
-  recognition.continuous = false;
-
-  recognition.onstart = () => {
-    isRecording = true;
-    voiceBtn.textContent = "Stop";
-    voiceBtn.classList.add("recording");
-    setStatus("Listening... Speak now.");
-  };
-
-  recognition.onresult = (event) => {
-    let transcript = "";
-    for (let i = 0; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript;
-    }
-    textInput.value = transcript.trim();
-    if (textInput.value) {
-      capturedSpeech = true;
-    }
-  };
-
-  recognition.onerror = (event) => {
-    isRecording = false;
-    voiceBtn.textContent = "Voice-to-Voice";
-    voiceBtn.classList.remove("recording");
-    setStatus("");
-
-    if (event.error === "not-allowed") {
-      chrome.tabs.create({ url: chrome.runtime.getURL("sidepanel.html") });
-    } else if (event.error === "network") {
-      showError("Network error: Use Google Chrome or Edge (Brave blocks Web Speech API).");
-    } else if (event.error !== "aborted") {
-      showError(`Speech error: ${event.error}`);
-    }
-  };
-
-  recognition.onend = () => {
-    isRecording = false;
-    voiceBtn.textContent = "Voice-to-Voice";
-    voiceBtn.classList.remove("recording");
-    setStatus("");
-
-    if (capturedSpeech && textInput.value.trim()) {
-      translateText(true);
-    }
-  };
-
-  recognition.start();
-}
-
-async function translateText(autoSpeak = false) {
-  if (!currentAuth) {
-    setUnauthenticatedUI();
-    return;
-  }
-
-  const text = textInput.value.trim();
-  if (!text) {
-    showError("Please enter, select, or speak text to translate.");
-    return;
-  }
-
-  translateBtn.disabled = true;
-  clearError();
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=UTF-8",
-        "Authorization": encodeBasicAuth(currentAuth.username, currentAuth.password)
-      },
-      body: JSON.stringify({ text: text })
-    });
-
-    if (response.status === 401) {
-      await handleLogout();
-      showError("401 Unauthorized: Invalid username or password.");
-      return;
-    }
-
-    const data = await response.json();
-    if (response.ok && data.darijaText) {
-      darijaOutput.textContent = data.darijaText;
-      resultBox.classList.remove("hidden");
-      if (autoSpeak) {
-        handleReadAloud();
-      }
-    } else {
-      showError(data.error || `Server error (HTTP ${response.status}).`);
-    }
-  } catch (err) {
-    showError("Connection error: Make sure WildFly is running on localhost:8080.");
-  } finally {
-    translateBtn.disabled = false;
-  }
-}
-
-function handleReadAloud() {
-  const text = darijaOutput.textContent.trim();
-  if (!text) return;
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voices = window.speechSynthesis.getVoices();
-  const arabicVoice = voices.find((v) => v.lang.startsWith("ar"));
-
-  if (arabicVoice) {
-    utterance.voice = arabicVoice;
-    utterance.lang = arabicVoice.lang;
-  } else {
-    utterance.lang = "ar-SA";
-  }
-
-  window.speechSynthesis.speak(utterance);
-}
-
-loginBtn.addEventListener("click", handleLogin);
-logoutBtn.addEventListener("click", handleLogout);
-voiceBtn.addEventListener("click", handleVoiceToVoice);
-translateBtn.addEventListener("click", () => translateText(false));
-readAloudBtn.addEventListener("click", handleReadAloud);
-
-window.speechSynthesis.getVoices();
-
-chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "local" && changes.pendingTimestamp) {
-    chrome.storage.local.get(["pendingText"], (data) => {
-      if (data.pendingText) {
-        textInput.value = data.pendingText;
-        chrome.storage.local.remove("pendingText");
-        if (currentAuth) {
-          translateText(false);
-        }
-      }
-    });
+    loginBtn.textContent = "Sign In";
   }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  chrome.storage.local.get(["authUser", "authPass", "pendingText"], (data) => {
-    if (data.pendingText) {
-      textInput.value = data.pendingText;
-      chrome.storage.local.remove("pendingText");
+// Logout
+logoutBtn.addEventListener("click", async () => {
+  await chrome.storage.local.remove(["authHeader", "username"]);
+  sourceText.value = "";
+  darijaOutput.innerHTML = '<span class="output-placeholder">Translation output will appear here...</span>';
+  showLoginView();
+});
+
+// Translate action
+async function translateText(text) {
+  const cleanText = text.trim();
+  if (!cleanText || !authHeader) return;
+
+  translateBtn.disabled = true;
+  translateBtn.textContent = "Translating...";
+  appError.classList.add("hidden");
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": authHeader,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ text: cleanText })
+    });
+
+    if (res.status === 401) {
+      await chrome.storage.local.remove(["authHeader", "username"]);
+      showLoginView();
+      loginError.textContent = "401 Unauthorized: Session expired. Please sign in again.";
+      loginError.classList.remove("hidden");
+      return;
     }
 
-    if (data.authUser && data.authPass) {
-      setAuthenticatedUI(data.authUser, data.authPass);
-      if (textInput.value.trim()) {
-        translateText(false);
-      }
-    } else {
-      setUnauthenticatedUI();
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Translation failed");
     }
+
+    darijaOutput.textContent = data.darijaText || "";
+  } catch (err) {
+    appError.textContent = "Error: " + err.message;
+    appError.classList.remove("hidden");
+  } finally {
+    translateBtn.disabled = false;
+    translateBtn.textContent = "Translate to Darija";
+  }
+}
+
+translateBtn.addEventListener("click", () => translateText(sourceText.value));
+
+// Auto-fill selected text from active webpage (only after login)
+setInterval(async () => {
+  if (!authHeader || translatorView.classList.contains("hidden")) return;
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !tab.id || !tab.url || !/^https?:\/\//i.test(tab.url)) return;
+
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => window.getSelection().toString().trim()
+    });
+
+    const selected = results?.[0]?.result || "";
+    if (!selected) {
+      lastAutoFilledText = "";
+      return;
+    }
+
+    if (selected !== lastAutoFilledText) {
+      lastAutoFilledText = selected;
+      sourceText.value = selected;
+    }
+  } catch (e) {
+    // Ignore restricted browser internal pages
+  }
+}, 500);
+
+// Voice Input (Speech-to-Text)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  voiceBtn.addEventListener("click", () => {
+    voiceBtn.textContent = "🎙️ Listening...";
+    recognition.start();
   });
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    sourceText.value = transcript;
+    translateText(transcript);
+  };
+
+  recognition.onend = () => {
+    voiceBtn.textContent = "🎙️ Speak";
+  };
+
+  recognition.onerror = () => {
+    voiceBtn.textContent = "🎙️ Speak";
+  };
+}
+
+// Read Aloud (Text-to-Speech)
+speakBtn.addEventListener("click", () => {
+  const text = darijaOutput.textContent.trim();
+  if (!text || darijaOutput.querySelector(".output-placeholder")) return;
+
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ar-MA";
+  window.speechSynthesis.speak(utterance);
+});
+
+// Copy Output
+copyBtn.addEventListener("click", () => {
+  const text = darijaOutput.textContent.trim();
+  if (!text || darijaOutput.querySelector(".output-placeholder")) return;
+
+  navigator.clipboard.writeText(text);
+  copyBtn.textContent = "✅ Copied";
+  setTimeout(() => {
+    copyBtn.textContent = "📋 Copy";
+  }, 1500);
 });

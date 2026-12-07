@@ -1,4 +1,5 @@
 {
+  
   "manifest_version": 3,
   "name": "To-Darija Translator",
   "version": "1.0",
@@ -6,10 +7,13 @@
   "permissions": [
     "sidePanel",
     "contextMenus",
-    "storage"
+    "storage",
+    "activeTab",
+    "tabs",
+    "scripting"
   ],
   "host_permissions": [
-    "http://localhost:8080/*"
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
